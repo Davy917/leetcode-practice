@@ -22,9 +22,8 @@ if __name__ == "__main__":
     nums = [3,2,1,6,0,5]
     Solution().constructMaximumBinaryTree(nums)
 """
-二叉树的根是数组 nums 中的最大元素。
-左子树是通过数组中最大值左边部分递归构造出的最大二叉树。
-右子树是通过数组中最大值右边部分递归构造出的最大二叉树。
+官方解答python, go
+自己寫的java
 
 遞迴樹:
 construct(0, 5) -> 6

@@ -1,36 +1,59 @@
-//官方解答
-class TreeNode {
-    int val;
-    TreeNode left;
-    TreeNode right;
-    TreeNode(int val){
-        this.val = val;
-    }
-}
+/*
+官方解答python, go
+自己寫的java
+ */
+import Tree.TreeNode;
 class Solution654 {
-    public TreeNode constructMaximumBinaryTree(int[] nums) {
-        return construct(nums, 0, nums.length-1);
+    int[] nums;
+    TreeNode constructMaximumBinaryTree(int[] nums) {
+        this.nums = nums;
+        return dfs(0, nums.length);
     }
-    public TreeNode construct(int[] nums, int left, int right){
-        if (left > right){
-            return null;
-        }
-        int best = left;
-        for (int i = left+1; i <= right; i++)
-            if (nums[i] > nums[best])
-                best = i;
-        TreeNode node = new TreeNode(nums[best]);
-        node.left = construct(nums, left, best-1);
-        node.right = construct(nums, best+1, right);
+    int maxIdx(int l, int r){
+        int maxIdx = l;
+        for (int cur = l+1; cur < r; cur++)
+            if (nums[cur] > nums[maxIdx]) maxIdx = cur;
+        return maxIdx;
+    }
+    TreeNode dfs(int l, int r){
+        if (l == r) return null;
+        int m = maxIdx(l, r);
+        var node = new TreeNode(nums[m]);
+        node.setLeft(dfs(l, m));
+        node.setRight(dfs(m+1, r));
         return node;
     }
-    static void main(String[] args) {
-        int[] nums = {3, 2, 1, 6, 0, 5};
-        Solution654 sol = new Solution654();
-        sol.constructMaximumBinaryTree(nums);
-    }
 }
+
 /*
-官方解答:
-https://leetcode.cn/problems/maximum-binary-tree/solutions/1759348/zui-da-er-cha-shu-by-leetcode-solution-lbeo/
- */
+自己寫的
+定義:
+l:左邊界[閉區間]
+r:右邊界(開區間)
+m:[l,r)區間內, 最大數字的下標
+
+思路:
+以m為中軸, 把整個數組不斷拆成[l, m), [m+1, r)
+新的m = [l, m)    區間最大數字的下標
+新的m = [m+1, r)  區間最大數字的下標
+不斷循環
+
+假設:
+index = 0,1,2,3,4,5
+nums = [3,2,1,6,0,5]
+dfs(0,6), m = 3, newNode = 6
+拆成左右兩邊
+    nums = [3,2,1]
+    dfs(0,3), m = 0, newNode = 3
+        拆成左右兩邊
+            nums = [3]
+            dfs(0,0), return null, 3的leftChid = null
+            nums = [2,1]
+            dfs(1,3), m = 1, newNode = 2
+            ...以此類推
+    nums = [0,5]
+    dfs(4,6), m = 6, newNode = 5
+        ...以此類推
+
+務必拿紙筆把遞迴樹推過一遍
+*/
