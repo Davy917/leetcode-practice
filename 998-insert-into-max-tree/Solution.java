@@ -1,44 +1,46 @@
-//扣友提供解答
-class TreeNode {
-    int val;
-    TreeNode left;
-    TreeNode right;
-    TreeNode(int val){
-        this.val = val;
-    }
-    TreeNode(int val, TreeNode left, TreeNode right){
-        this.val = val;
-        this.left = left;
-        this.right = right;
-    }
-}
+import Tree.TreeNode;
 class Solution998 {
+    TreeNode newNode;
     public TreeNode insertIntoMaxTree(TreeNode root, int val) {
-        if (root == null)
-            return new TreeNode(val);
-        if (val > root.val)
-            return new TreeNode(val, root, null);
-        root.right = insertIntoMaxTree(root.right, val);
+        newNode = new TreeNode(val);
+        if (val > root.getVal()){
+            newNode.setLeft(root);
+            return newNode;
+        }
+        dfs(root);
         return root;
+    }
+    void dfs(TreeNode node){
+        if (node.getRight() == null){
+            node.setRight(newNode);
+            return;
+        }
+        if (node.getRight().getVal() < newNode.getVal()){
+            var temp = node.getRight();
+            node.setRight(newNode);
+            newNode.setLeft(temp);
+            return;
+        }
+        dfs(node.getRight());
     }
 }
 /*
-输入：root = [5,2,4,null,1], val = 3
-输出：[5,2,4,null,1,null,3]
-解释：a = [2,1,5,4], b = [2,1,5,4,3]
+自己寫的:
+思路:
+val的大小是關鍵
+root > val 的情況下, 有沒有可能跑到root左邊?
+不可能, 也就是這題只需要往root的右邊找
 
-insertIntoMaxTree(root=5, val=3)
-└─ 3 <= 5, 遞迴到右子樹
-   insertIntoMaxTree(root=4, val=3)
-   └─ 3 <= 4, 遞迴到右子樹
-      insertIntoMaxTree(root=null, val=3)
-      └─ root == null => return new TreeNode(3)
-   └─ 回傳後: 4.right = 3, return 4
-└─ 回傳後: 5.right = 4, return 5
+遍歷root.right這棵樹, 找到val該被安插在哪
 
-教學影片
-https://www.youtube.com/watch?v=mKxSzz9opWg
+舉例:
+a = [1,5,2,3], root = 5
+b = [1,5,2,3,4], root = 5, val = 4
+4 > 5 -> N
+node.right.val = 3
+4 > 3 -> Y
+node.right = 4
+node.right.left = 3
 
-扣友提供解答:
-https://leetcode.cn/problems/maximum-binary-tree-ii/solutions/1785544/by-ac_oier-v82s/
- */
+這題在考察題目的理解力, 理解後把意圖轉化成代碼
+*/

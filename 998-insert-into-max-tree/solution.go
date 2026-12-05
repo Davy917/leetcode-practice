@@ -14,3 +14,7 @@ func insertIntoMaxTree(root *TreeNode, val int) *TreeNode {
 		return root
 	}
 }
+/*
+自己寫的java
+抄答案python, go
+*/
