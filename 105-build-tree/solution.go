@@ -34,6 +34,10 @@ func main() {
 }
 
 /*
+
+自己寫的java
+官方解答python ,go
+
 preorder
 [preLeft][preLeft + 1, pIndex - inLeft + preLeft][pIndex - inLeft + preLeft + 1, preRight]
 
