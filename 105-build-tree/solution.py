@@ -1,94 +1,73 @@
+"""
+官方解答go
+自己寫的java, python
+"""
 from typing import List
 from typing import Optional
 class TreeNode:
-    def __init__(self, val, left, right) -> None:
+    def __init__(self, val = 0, left = None, right = None) -> None:
         self.val = val
         self.left = left
         self.right = right
 class Solution:
+    def __init__(self) -> None:
+        self.j = 0
     def buildTree(self, preorder: List[int], inorder: List[int]) -> Optional[TreeNode]:
-        map = {}
-        for i, v in enumerate(inorder):
-            map[v] = i
-        print(map)
-        return self.myBuildTree(preorder, 0, len(preorder)-1, map, 0, len(inorder)-1)
-    def myBuildTree(self, preorder, preLeft, preRight, map, inLeft, inRight):
-        if preLeft > preRight or inLeft > inRight:
-            return None
-        rootVal = preorder[preLeft]
-        root = TreeNode(rootVal, None, None)
-        pIndex = map[rootVal]
-        root.left = self.myBuildTree(preorder, preLeft + 1, pIndex - inLeft + preLeft, map, inLeft, pIndex - 1)
-        root.right = self.myBuildTree(preorder, pIndex - inLeft + preLeft + 1, preRight, map, pIndex + 1, inRight)
-        return root
+        def dfs(l, r):
+            if l > r: return None
+            node = TreeNode(preorder[self.j])
+            m = d[node.val]
+            self.j += 1
+            node.left = dfs(l, m - 1)
+            node.right = dfs(m + 1, r)
+            return node
+        d = {v: i for i, v in enumerate(inorder)}
+        return dfs(0, len(preorder) - 1)
 
-if __name__ == "__main__":
-    preorder = [3, 9, 20, 15, 7]
-    inorder = [9, 3, 15, 20, 7]
-    Solution().buildTree(preorder, inorder)
 """
+測資:
+preorder = [3,9,8,20,15,7]
+inorder = [9,8,3,15,20,7]
 
-自己寫的java
-官方解答python ,go
+挑戰時間複雜度O(n)
+每次newNode都從root由上至下找位置 (x)
 
-FAQ:
-左子樹的右邊界 pIndex - inLeft + preLeft 怎麼來的 ?
+想到什麼?
+遞歸, dfs(左邊界, 右邊界)
 
-假設 x 為 preorder 左子樹的右邊界
-x - (preLeft + 1) = pIndex - 1 - inLeft
-x = pIndex - inLeft + preLeft
+看inorder, 試著把每層的l, r列出來
+(這步很重要, 即便一開始寫錯也應該列出來)
 
-preorder:
-[preLeft][preLeft + 1, pIndex - inLeft + preLeft] [pIndex - inLeft + preLeft + 1, preRight]
+root.val = 3
+root.left 可能在inorder[0 ~ 1]
+root.right可能在inorder[3 ~ 5]
+左子樹:
+    第二層root.val = 9
+    root.left 可能在inorder[0 ~ -1]
+    root.right可能在inorder[1 ~ 1]
+    第二層root.val = 8
+    root.left 可能在inorder[1 ~ 0]
+    root.right可能在inorder[2 ~ 1]
+發現:
+如果inorder[l ~ r]當中, l > r
+則該層dfs代表:
+末尾節點.left = None
+末尾節點.right = None
+應該直接return
 
-inorder:
-[inLeft, pIndex - 1][pIndex][pIndex + 1, inRight]
+勾勒出dfs的架構:
+dfs(l, r)
+    if(l > r) return None
+    .....
+接著把右子樹也逐步列出來, 這邊省略
 
-官方視頻題解:
-04:30開始看
-https://leetcode.cn/problems/construct-binary-tree-from-preorder-and-inorder-traversal/solutions/255811/cong-qian-xu-yu-zhong-xu-bian-li-xu-lie-gou-zao-9/
-
-[遞迴樹]
-buildTree(cur=[3,9,20,15,7], preL=0, preR=4, inL=0, inR=4)
-│
-├─ root = 3 (preorder[0])
-│  pIndex = 1 (inorder中3的位置)
-│
-├─ 左子树: buildTree(cur, 1, 1, inL=0, inR=0)
-│  │
-│  ├─ root = 9 (preorder[1])
-│  │  pIndex = 0
-│  │
-│  ├─ 左子树: buildTree(cur, 2, 1, ...) → null (preL > preR)
-│  │
-│  └─ 右子树: buildTree(cur, 2, 1, ...) → null (preL > preR)
-│  │
-│  └─ return TreeNode(9)
-│
-└─ 右子树: buildTree(cur, 2, 4, inL=2, inR=4)
-   │
-   ├─ root = 20 (preorder[2])
-   │  pIndex = 3
-   │
-   ├─ 左子树: buildTree(cur, 3, 3, inL=2, inR=2)
-   │  │
-   │  ├─ root = 15 (preorder[3])
-   │  │  pIndex = 2
-   │  │
-   │  ├─ 左: null | 右: null
-   │  │
-   │  └─ return TreeNode(15)
-   │
-   └─ 右子树: buildTree(cur, 4, 4, inL=4, inR=4)
-      │
-      ├─ root = 7 (preorder[4])
-      │  pIndex = 4
-      │
-      ├─ 左: null | 右: null
-      │
-      └─ return TreeNode(7)
-   │
-   └─ return TreeNode(20, left=15, right=7)
-
-└─ return TreeNode(3, left=9, right=20)
+代碼架構:
+dfs(l, r)
+    if(l > r) return None
+    建newNode
+    m = 這個newNode在inorder的index
+    把m當成分界線
+    newNode.left 只可能在 inorder[l ~ m - 1]
+    newNode.right 只可能在 inorder[m + 1 ~ r]
+    newNode返回給上一層
 """

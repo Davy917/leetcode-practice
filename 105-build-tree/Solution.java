@@ -1,6 +1,6 @@
 /*
-自己寫的java
-官方解答python ,go
+官方解答go
+自己寫的java, python
  */
 import java.util.HashMap;
 import Tree.TreeNode;
@@ -141,4 +141,6 @@ index = 1, 遍歷preorder
 
 時間複雜度O(n平方), 有機會進化到O(n)
 務必畫樹狀圖, 進行推演以及理解
+
+接著看python版本優化至時間複雜度O(n)
 */
