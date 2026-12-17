@@ -4,7 +4,6 @@ package main
 
 func main() {
 	// SwitchCase()
-	packageString()
 	//typePractice()
 	//basic()
 	//mapPractice()
