@@ -4,21 +4,17 @@ package main
 import "strings"
 
 func minimumLengthEncoding(words []string) (result int) {
-	var set = map[string]struct{}{}
-	n := len(words)
-	for i := 0; i < n; i++ {
-		canBeEncode := false
-		for j := 0; j < n; j++ {
-			if strings.HasSuffix(words[j], words[i]) {
-				_, exist := set[words[i]]
-				if len(words[j]) > len(words[i]) || exist {
-					canBeEncode = true
-				}
+	unique := map[string]struct{}{}
+	for _, word := range words {
+		unique[word] = struct{}{}
+	}
+	for w1 := range unique {
+		result += len(w1) + 1
+		for w2 := range unique {
+			if w2 != w1 && strings.HasSuffix(w2, w1) {
+				result -= len(w1) + 1
+				break
 			}
-		}
-		set[words[i]] = struct{}{}
-		if !canBeEncode {
-			result += len(words[i]) + 1
 		}
 	}
 	return result
