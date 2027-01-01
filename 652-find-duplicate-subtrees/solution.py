@@ -1,52 +1,21 @@
-from typing import Optional
-# Definition for a binary tree node.
+#自己寫的
+from collections import defaultdict
 class TreeNode:
     def __init__(self, val=0, left=None, right=None):
         self.val = val
         self.left = left
         self.right = right
-
-    def __str__(self) -> str:#__str__ 改成 __repr__ 也可以
-
-        if self.left is None and self.right is None:
-            return str(self.val)
-        left_repr = "null" if self.left is None else repr(self.left)
-        right_repr = "null" if self.right is None else repr(self.right)
-        return f"{self.val}({left_repr},{right_repr})"
-
 class Solution:
-    def __init__(self):
-        self.map: dict[str, TreeNode] = {}
-        self.key_set: set[str] = set()
-    def visit(self, node: TreeNode):
-        if node is None:
-            return ""
-        
-        #設計哈希鍵
-        key = f"{node.val}(" + self.visit(node.left) + "," + self.visit(node.right) + ")"
-        print("treeNodeKey = ", key)
-
-
-        if key in self.key_set:
-            self.map[key] = node
-        self.key_set.add(key)
-
-        return key
-    
-    def findDuplicateSubtrees(self, root: Optional[TreeNode]) -> list[Optional[TreeNode]]:
-        self.visit(root)
-        return list(self.map.values())#why??
-
-if __name__ == "__main__":
-    # Construct the same test tree used in the Java example
-    n4a = TreeNode(4)
-    n2a = TreeNode(2, n4a, None)
-    n4b = TreeNode(4)
-    n2b = TreeNode(2, n4b, None)
-    n3 = TreeNode(3, n2b, TreeNode(4))
-    root = TreeNode(1, n2a, n3)
-
-    sol = Solution()
-    result = sol.findDuplicateSubtrees(root)
-    print("result =", result)
-    print("Found", len(result), "duplicate subtree(s):")
+    def findDuplicateSubtrees(self, root: TreeNode | None) -> list[TreeNode | None]:
+        def dfs(node) -> str:
+            if not node:
+                return ""
+            tree = f"{node.val}({dfs(node.left)})({dfs(node.right)})"
+            count[tree] += 1
+            if count[tree] == 2:
+                ans.append(node)
+            return tree
+        count = defaultdict(int)
+        ans = []
+        dfs(root)
+        return ans
